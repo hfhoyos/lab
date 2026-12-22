@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Variante C — RAG mínimo y frontera</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .box { border: 1px solid #d0d7de; border-radius: 14px; padding: 1.25rem; }
+    .row { display: flex; gap: 0.5rem; margin: 1rem 0; }
+    input { flex: 1; padding: 0.6rem 0.75rem; border-radius: 8px; border: 1px solid #8b949e; }
+    button { padding: 0.6rem 1rem; border-radius: 8px; border: 0; background: #0969da; color: #fff; cursor: pointer; }
+    .chunk { background: rgba(127,127,127,0.08); border-left: 3px solid #0969da; padding: 0.75rem; margin-top: 0.75rem; white-space: pre-wrap; }
+    .note { font-size: 0.9rem; color: #57606a; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Variante C: RAG público vs. puente privado</h1>
+    <p>Consulta en vivo <code>./rag.txt</code> desde GitHub Pages (sin API key en el navegador).</p>
+
+    <div class="row">
+      <input id="q" type="text" placeholder="Escribe p. ej. api, personaplex o pages" />
+      <button id="btn" type="button">Buscar</button>
+    </div>
+
+    <div id="resultados">Cargando rag.txt...</div>
+
+    <p class="note">
+      <strong>Frontera real:</strong> si quisieras generar respuesta con LLM + documentos privados,
+      este botón haría <code>POST</code> a tu Worker/Apps Script (nunca a <code>raw.githubusercontent.com</code> con token).
+    </p>
+  </div>
+
+  <script>
+    const RAG_URL = "./rag.txt";
+    let chunks = [];
+
+    async function cargarRag() {
+      const out = document.getElementById("resultados");
+      try {
+        const res = await fetch(RAG_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const texto = await res.text();
+        chunks = texto.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+        renderChunks(chunks);
+      } catch (e) {
+        out.textContent = "No se pudo leer ./rag.txt (" + e.message + "). Súbelo a main en hfhoyos/lab.";
+      }
+    }
+
+    function renderChunks(lista) {
+      const out = document.getElementById("resultados");
+      if (!lista.length) {
+        out.textContent = "Sin coincidencias en rag.txt.";
+        return;
+      }
+      out.innerHTML = lista.map(c => `<div class="chunk">${c}</div>`).join("");
+    }
+
+    document.getElementById("btn").addEventListener("click", () => {
+      const term = document.getElementById("q").value.trim().toLowerCase();
+      if (!term) return renderChunks(chunks);
+      renderChunks(chunks.filter(c => c.toLowerCase().includes(term)));
+    });
+
+    cargarRag();
+  </script>
+</body>
+</html>
