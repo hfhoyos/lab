@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laboratorio GitHub — Variante A (hfhoyos/lab)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      max-width: 720px;
+      margin: 2.5rem auto;
+      padding: 0 1rem;
+      background: #f5f5f7;
+      color: #1d1d1f;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #0d1117;
+        color: #e6edf3;
+      }
+      .card {
+        background: rgba(22, 27, 34, 0.85) !important;
+        border-color: rgba(240, 246, 252, 0.12) !important;
+      }
+      .item {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border-color: rgba(240, 246, 252, 0.12) !important;
+      }
+      .meta {
+        color: #8b949e !important;
+      }
+      a {
+        color: #58a6ff !important;
+      }
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #d0d7de;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+    h2 {
+      font-size: 1.1rem;
+      margin: 1.25rem 0 0.75rem;
+    }
+    .meta {
+      color: #57606a;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .lista {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.25rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .item {
+      border: 1px solid #d0d7de;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.6);
+    }
+    .item-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .item-meta {
+      font-size: 0.9rem;
+      color: #57606a;
+      margin-bottom: 0.35rem;
+    }
+    @media (prefers-color-scheme: dark) {
+      .item-meta {
+        color: #8b949e;
+      }
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    a {
+      color: #0969da;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    button {
+      background: #0969da;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0757b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="titulo">Cargando...</h1>
+    <p id="mensaje">Esperando respuesta de GitHub (hfhoyos/lab/main/data1.json).</p>
+    <p class="meta" id="version"></p>
+
+    <h2>Recursos en el repositorio</h2>
+    <ul id="lista-recursos" class="lista"></ul>
+
+    <div class="actions">
+      <a id="repo-link" href="https://github.com/hfhoyos/lab" target="_blank" rel="noopener">Ver repositorio en GitHub</a>
+      <button type="button" onclick="cargarDesdeGithub()">Recargar datos</button>
+    </div>
+  </div>
+
+  <script>
+    const DATA_URL = "https://raw.githubusercontent.com/hfhoyos/lab/main/data1.json";
+
+    async function cargarDesdeGithub() {
+      const titulo = document.getElementById("titulo");
+      const mensaje = document.getElementById("mensaje");
+      const version = document.getElementById("version");
+      const repoLink = document.getElementById("repo-link");
+      const lista = document.getElementById("lista-recursos");
+
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        titulo.textContent = data.proyecto || "Sin título";
+        mensaje.textContent = data.mensaje || "Sin mensaje";
+        version.textContent = "Fuente: data1.json · Versión en repo: " + (data.version || "N/A");
+        if (data.repoUrl) {
+          repoLink.href = data.repoUrl;
+        }
+
+        lista.innerHTML = "";
+        (data.recursos || []).forEach(item => {
+          const li = document.createElement("li");
+          li.className = "item";
+          li.innerHTML = `
+            <div class="item-title">${item.nombre || "Sin nombre"}</div>
+            <div class="item-meta">${item.tipo || ""} — ${item.decision || ""}</div>
+            ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener">Ver recurso</a>` : ""}
+          `;
+          lista.appendChild(li);
+        });
+      } catch (err) {
+        titulo.textContent = "Modo respaldo (sin conexión al repo)";
+        mensaje.textContent = "No se pudo leer data1.json: " + err.message;
+        version.textContent = "Verifica que data1.json ya esté guardado (commit) en hfhoyos/lab rama main.";
+        lista.innerHTML = "";
+      }
+    }
+
+    cargarDesdeGithub();
+  </script>
+</body>
+</html>
