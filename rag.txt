@@ -1,0 +1,8 @@
+[Personaplex]
+Es un modelo de voz full-duplex basado en Moshi. Requiere Python/PyTorch y GPU/VRAM; no se ejecuta dentro de un HTML estático.
+
+[GitHub Pages]
+Sirve archivos HTML, JS y JSON desde el mismo origen. Ideal para catálogos y trazabilidad pública.
+
+[Seguridad API]
+Las API keys y documentos privados nunca van en fetch() directo desde el navegador. Se envían a un Worker, Apps Script o backend.
